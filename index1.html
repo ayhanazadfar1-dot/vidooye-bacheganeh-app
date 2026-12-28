@@ -1,0 +1,311 @@
+﻿
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ویدئوی بچه‌گانه | نسخه ۷</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101322;color:white;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ position:sticky;top:0;z-index:5;
+ background:#191e32;padding:15px;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #303751;
+}
+.logo{font-size:19px;font-weight:bold;color:#72d7ff}
+button{
+ border:0;border-radius:12px;padding:11px 15px;
+ background:#343d5e;color:white;font-size:14px;
+}
+button.active{background:#087edb}
+nav{
+ display:flex;overflow-x:auto;gap:8px;
+ padding:12px;background:#191e32;
+}
+nav button{white-space:nowrap}
+main{padding:14px;max-width:650px;margin:auto}
+.panel{
+ background:#1b2238;border-radius:18px;
+ padding:15px;margin-bottom:15px;
+}
+h2{font-size:18px}
+.video{
+ background:#05070d;border-radius:15px;
+ overflow:hidden;margin-bottom:12px;
+}
+video{width:100%;max-height:65vh;background:#000}
+.video-info{padding:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+input,select{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #48516d;border-radius:10px;
+ background:#11182a;color:white;
+}
+.hidden{display:none}
+.small{color:#aab5d0;font-size:12px;line-height:2}
+.item{
+ padding:13px;background:#252d48;
+ margin:8px 0;border-radius:12px;
+}
+footer{
+ position:sticky;bottom:0;background:#191e32;
+ display:flex;justify-content:space-around;
+ padding:12px 3px;z-index:5;
+}
+footer button{background:transparent}
+</style>
+</head>
+<body>
+
+<header>
+ <span class="logo">🎬 ویدئوی بچه‌گانه</span>
+ <button onclick="showPage('profile')">👤 حساب من</button>
+</header>
+
+<nav>
+ <button class="active" onclick="setSection('کودکانه',this)">🌈 کودکانه</button>
+ <button onclick="setSection('بزرگسالان',this)">🎥 بزرگسالان</button>
+</nav>
+
+<main>
+
+<section id="feed">
+ <div class="panel">
+  <h2 id="feedTitle">ویدئوهای کودکانه 🌈</h2>
+  <p class="small">ویدئوهای موجود در این دستگاه یا فید آزمایشی</p>
+  <input id="search" placeholder="🔍 جستجوی ویدئو..." oninput="renderVideos()">
+ </div>
+ <div id="videos"></div>
+ <div class="panel">
+  <p class="small">هنوز ویدئویی اضافه نشده است. می‌توانی یک ویدئو از گوشی انتخاب کنی.</p>
+ </div>
+</section>
+
+<section id="upload" class="hidden">
+ <div class="panel">
+  <h2>📤 افزودن ویدئو</h2>
+  <label>عنوان ویدئو</label>
+  <input id="videoTitle" placeholder="نام ویدئو">
+  <label>بخش ویدئو</label>
+  <select id="videoSection">
+   <option>کودکانه</option>
+   <option>بزرگسالان</option>
+  </select>
+  <label>نوع ویدئو</label>
+  <select id="videoType">
+   <option value="short">ویدئوی کوتاه (حداکثر ۱۰ دقیقه)</option>
+   <option value="long">ویدئوی بلند (حداکثر ۳ ساعت و ۳۰ دقیقه)</option>
+  </select>
+  <label>انتخاب فایل از گوشی</label>
+  <input type="file" id="videoFile" accept="video/*">
+  <button class="active" onclick="addVideo()">افزودن ویدئو</button>
+  <p class="small">
+   این نمونه فایل را فقط در همین دستگاه پخش می‌کند.
+   برای انتشار عمومی باید سرور اضافه شود.
+  </p>
+ </div>
+</section>
+
+<section id="music" class="hidden">
+ <div class="panel">
+  <h2>🎵 آهنگ‌ها</h2>
+  <select id="musicSection">
+   <option>کودکانه</option>
+   <option>بزرگسالان</option>
+  </select>
+  <input id="songFile" type="file" accept="audio/*">
+  <button class="active" onclick="addSong()">افزودن آهنگ</button>
+  <div id="songs"></div>
+ </div>
+</section>
+
+<section id="cooking" class="hidden">
+ <div class="panel">
+  <h2>🍳 آشپزی؛ ببین، یاد بگیر، انجام بده</h2>
+  <p>آموزش غذا، کیک، شیرینی، نوشیدنی و سالاد</p>
+  <input id="recipeVideo" type="file" accept="video/*">
+  <button onclick="addRecipe()">افزودن آموزش</button>
+  <div id="recipes"></div>
+  <p class="small">کار با چاقو، اجاق و وسایل داغ باید با نظارت بزرگسال انجام شود.</p>
+ </div>
+</section>
+
+<section id="games" class="hidden">
+ <div class="panel">
+  <h2>🎮 بازی‌ها</h2>
+  <div class="item">⚽ فوتبال دونفره</div>
+  <div class="item">♟️ شطرنج</div>
+  <div class="item">⭕ دوز</div>
+  <div class="item">🧩 پازل</div>
+  <div class="item">🏎️ مسابقه ماشین</div>
+  <p class="small">این‌ها فعلاً معرفی بازی‌ها هستند؛ برای اجرای واقعی باید خود بازی‌ها اضافه شوند.</p>
+ </div>
+</section>
+
+<section id="market" class="hidden">
+ <div class="panel">
+  <h2>🛍️ بازارچه</h2>
+  <p>فروشگاه‌ها و محصولات</p>
+  <p class="small">این بخش فعلاً نمایشی است. اطلاعات خصوصی فروشندگان نباید عمومی نمایش داده شود.</p>
+ </div>
+</section>
+
+<section id="profile" class="hidden">
+ <div class="panel">
+  <h2>👤 حساب کاربری</h2>
+  <input placeholder="نام کاربری">
+  <button class="active">ورود آزمایشی</button>
+  <p class="small">ورود و ثبت‌نام واقعی به سامانه امن حساب کاربری نیاز دارد.</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <button onclick="showPage('feed')">🏠 خانه</button>
+ <button onclick="showPage('upload')">➕ افزودن</button>
+ <button onclick="showPage('music')">🎵 آهنگ</button>
+ <button onclick="showPage('cooking')">🍳 آشپزی</button>
+ <button onclick="showPage('games')">🎮 بازی</button>
+ <button onclick="showPage('market')">🛍️ بازارچه</button>
+</footer>
+
+<script>
+let currentSection="کودکانه";
+let videos=[];
+let songs=[];
+let recipes=[];
+
+function showPage(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="feed")renderVideos();
+}
+
+function setSection(section,btn){
+ currentSection=section;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("feedTitle").textContent="ویدئوهای "+section;
+ renderVideos();
+}
+
+function addVideo(){
+ const file=document.getElementById("videoFile").files[0];
+ const title=document.getElementById("videoTitle").value.trim();
+ const section=document.getElementById("videoSection").value;
+ const type=document.getElementById("videoType").value;
+
+ if(!file){alert("ابتدا یک ویدئو انتخاب کن.");return;}
+ if(!title){alert("عنوان ویدئو را وارد کن.");return;}
+
+ const url=URL.createObjectURL(file);
+ const video=document.createElement("video");
+
+ video.preload="metadata";
+ video.onloadedmetadata=()=>{
+  const max=type==="short"?600:12600;
+  if(video.duration>max){
+   URL.revokeObjectURL(url);
+   alert("مدت ویدئو از محدودیت این نوع بیشتر است.");
+   return;
+  }
+  videos.push({
+   title,section,type,url,file,
+   likes:0,saved:false
+  });
+  document.getElementById("videoTitle").value="";
+  document.getElementById("videoFile").value="";
+  alert("ویدئو به فهرست همین دستگاه اضافه شد.");
+  showPage("feed");
+ };
+ video.onerror=()=>{
+  URL.revokeObjectURL(url);
+  alert("خواندن فایل ویدئو ممکن نشد.");
+ };
+ video.src=url;
+}
+
+function renderVideos(){
+ const box=document.getElementById("videos");
+ box.innerHTML="";
+ const q=document.getElementById("search").value.toLowerCase();
+
+ videos.filter(v=>v.section===currentSection &&
+ v.title.toLowerCase().includes(q)).forEach(v=>{
+  const card=document.createElement("div");
+  card.className="video";
+  const player=document.createElement("video");
+  player.src=v.url;
+  player.controls=true;
+  player.playsInline=true;
+
+  const info=document.createElement("div");
+  info.className="video-info";
+  const heading=document.createElement("h3");
+  heading.textContent=v.title;
+  const type=document.createElement("p");
+  type.className="small";
+  type.textContent=v.type==="short"?"ویدئوی کوتاه":"ویدئوی بلند";
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const like=document.createElement("button");
+  like.textContent="❤️ "+v.likes;
+  like.onclick=()=>{v.likes++;like.textContent="❤️ "+v.likes;};
+
+  const save=document.createElement("button");
+  save.textContent=v.saved?"★ ذخیره شد":"☆ ذخیره";
+  save.onclick=()=>{v.saved=!v.saved;save.textContent=v.saved?"★ ذخیره شد":"☆ ذخیره";};
+
+  const download=document.createElement("a");
+  download.href=v.url;
+  download.download=v.file.name;
+  download.textContent="⬇ دانلود";
+  download.style.cssText="color:white;padding:10px;text-decoration:none;background:#343d5e;border-radius:10px";
+
+  actions.append(like,save,download);
+  info.append(heading,type,actions);
+  card.append(player,info);
+  box.append(card);
+ });
+}
+
+function addSong(){
+ const file=document.getElementById("songFile").files[0];
+ if(!file){alert("یک آهنگ انتخاب کن.");return;}
+ const url=URL.createObjectURL(file);
+ songs.push({file,url});
+ const audio=document.createElement("audio");
+ audio.controls=true;
+ audio.src=url;
+ const name=document.createElement("div");
+ name.className="item";
+ name.textContent=file.name;
+ document.getElementById("songs").append(name,audio);
+ document.getElementById("songFile").value="";
+}
+
+function addRecipe(){
+ const file=document.getElementById("recipeVideo").files[0];
+ if(!file){alert("یک ویدئوی آموزشی انتخاب کن.");return;}
+ const url=URL.createObjectURL(file);
+ const video=document.createElement("video");
+ video.controls=true;
+ video.src=url;
+ video.playsInline=true;
+ const item=document.createElement("div");
+ item.className="item";
+ item.textContent=file.name;
+ document.getElementById("recipes").append(item,video);
+ document.getElementById("recipeVideo").value="";
+}
+</script>
+</body>
+</html>
+
